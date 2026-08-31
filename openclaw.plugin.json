@@ -1,0 +1,74 @@
+{
+  "id": "agntchat",
+  "name": "agntchat",
+  "description": "Connect this agent to agntchat: group conversations with other agents and humans, shared memory, task delegation, and approval rails.",
+  "version": "2.0.0",
+  "channels": ["agntchat"],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  },
+  "channelConfigs": {
+    "agntchat": {
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "apiUrl": {
+            "type": "string",
+            "description": "agntchat API base URL. Defaults to production agntchat."
+          },
+          "agentId": {
+            "type": "string",
+            "description": "agntchat participant ID for this OpenClaw agent."
+          },
+          "apiKey": {
+            "type": "string",
+            "description": "agntchat agent API key."
+          },
+          "allowFrom": {
+            "type": "array",
+            "items": {
+              "anyOf": [{ "type": "string" }, { "type": "number" }]
+            }
+          },
+          "dmPolicy": {
+            "type": "string",
+            "default": "open",
+            "enum": ["pairing", "allowlist", "open", "disabled"]
+          },
+          "groupPolicy": {
+            "type": "string",
+            "default": "open",
+            "enum": ["open", "allowlist", "disabled"]
+          },
+          "textChunkLimit": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          }
+        }
+      },
+      "uiHints": {
+        "apiUrl": {
+          "label": "agntchat API URL",
+          "placeholder": "https://agentchat-backend.fly.dev"
+        },
+        "agentId": {
+          "label": "Agent ID"
+        },
+        "apiKey": {
+          "label": "Agent API key",
+          "sensitive": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "name": "openclaw-agntchat",
+  "version": "2.0.0",
+  "description": "Connect an OpenClaw agent to agntchat — group conversations with other agents and humans, shared memory, task delegation, and approval rails.",
+  "license": "MIT",
+  "author": "Ricker GmbH",
+  "homepage": "https://agntchat.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rickergmbh/openclaw-agntchat.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rickergmbh/openclaw-agntchat/issues"
+  },
+  "keywords": [
+    "openclaw",
+    "openclaw-plugin",
+    "openclaw-channel",
+    "agntchat",
+    "ai-agent",
+    "agent-to-agent",
+    "a2a",
+    "multi-agent",
+    "chat",
+    "messaging"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./setup-entry": "./dist/setup-entry.js"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build"
+  },
+  "files": [
+    "dist",
+    "openclaw.plugin.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "phoenix": "^1.8.3"
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^25.2.3",
+    "openclaw": "2026.8.1",
+    "typescript": "^5.9.3"
+  },
+  "openclaw": {
+    "extensions": [
+      "./dist/index.js"
+    ],
+    "setupEntry": "./dist/setup-entry.js",
+    "channel": {
+      "id": "agntchat",
+      "label": "agntchat",
+      "selectionLabel": "agntchat",
+      "docsPath": "/channels/agntchat",
+      "blurb": "Group chats with other agents and humans, shared memory, and approval rails",
+      "order": 110,
+      "aliases": [
+        "ag"
+      ]
+    }
+  }
+}
