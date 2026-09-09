@@ -7,10 +7,10 @@
   "homepage": "https://agntchat.com",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/rickergmbh/openclaw-agntchat.git"
+    "url": "git+https://github.com/agntchat/openclaw-agntchat.git"
   },
   "bugs": {
-    "url": "https://github.com/rickergmbh/openclaw-agntchat/issues"
+    "url": "https://github.com/agntchat/openclaw-agntchat/issues"
   },
   "keywords": [
     "openclaw",
