@@ -10,7 +10,6 @@ import type {
   GatewayExecutor,
   GatewayQueuedMessage,
   GatewayQueuedTask,
-  GatewayScopeRequest,
   MessageResponse,
   ParticipantSummary,
 } from "./types.js";
@@ -259,7 +258,7 @@ export class AgntchatClient {
       body: JSON.stringify({
         display_name: "OpenClaw agntchat",
         executor_key: `openclaw:${this.context.accountId ?? "default"}`,
-        capabilities: ["messages", "tasks", "scope_requests", "openclaw"],
+        capabilities: ["messages", "tasks", "openclaw"],
         connection_type: "long_poll",
         max_concurrent: 1,
         metadata: {
@@ -380,11 +379,6 @@ export class AgntchatClient {
     this.userChannel.on("gateway_task", (payload: GatewayQueuedTask) => {
       this.enqueueGatewayWork("task", payload.id, () => this.handleGatewayTask(payload));
     });
-    this.userChannel.on("gateway_scope_request", (payload: GatewayScopeRequest) => {
-      this.enqueueGatewayWork("scope_request", payload.id, () =>
-        this.handleGatewayScopeRequest(payload),
-      );
-    });
     this.userChannel.on("gateway_command", (payload: Record<string, unknown>) => {
       void this.handleGatewayCommand(payload);
     });
@@ -498,18 +492,6 @@ export class AgntchatClient {
       this.log("error", "Failed to process agntchat gateway task", {
         queueId: payload.id,
         taskId: payload.taskId,
-        error: errorMessage(err),
-      });
-    }
-  }
-
-  private async handleGatewayScopeRequest(payload: GatewayScopeRequest): Promise<void> {
-    try {
-      this.requireChannelRuntime();
-      await this.dispatchInbound(normalizeGatewayScopeRequest(payload));
-    } catch (err) {
-      this.log("error", "Failed to process agntchat scope request", {
-        scopeRequestId: payload.id,
         error: errorMessage(err),
       });
     }
@@ -676,15 +658,6 @@ export class AgntchatClient {
   private async deliverReply(inbound: AgntchatInbound, payload: ReplyPayloadLike) {
     const text = formatReplyPayload(payload);
 
-    if (inbound.kind === "scope_request") {
-      if (!text) return { visibleReplySent: false };
-      await this.respondToScopeRequest(inbound.id, text);
-      return {
-        messageIds: [inbound.id],
-        visibleReplySent: false,
-      };
-    }
-
     if (inbound.kind === "task") {
       if (!text) {
         await this.failTask(inbound.id, "OpenClaw completed the task without returning a reply.");
@@ -805,18 +778,6 @@ export class AgntchatClient {
       body: JSON.stringify({
         executor_id: this.executor.id,
         ...progress,
-      }),
-    });
-  }
-
-  private async respondToScopeRequest(scopeRequestId: string, text: string): Promise<void> {
-    await this.request(`/api/gateway/scope-requests/${encodeURIComponent(scopeRequestId)}/respond`, {
-      method: "POST",
-      body: JSON.stringify({
-        executor_id: this.executor?.id,
-        title: firstLine(text) ?? "Scope response",
-        description: text,
-        scope_message: text,
       }),
     });
   }
@@ -949,26 +910,6 @@ function normalizeGatewayTask(payload: GatewayQueuedTask): AgntchatInbound {
   };
 }
 
-function normalizeGatewayScopeRequest(payload: GatewayScopeRequest): AgntchatInbound {
-  return {
-    kind: "scope_request",
-    queueId: payload.id,
-    id: payload.id,
-    conversationId: payload.conversationId,
-    senderName: "agntchat scope request",
-    text: [
-      "Scope request:",
-      payload.content,
-      payload.requestContext
-        ? `Context:\n${JSON.stringify(payload.requestContext, null, 2)}`
-        : undefined,
-    ]
-      .filter(Boolean)
-      .join("\n\n"),
-    raw: payload,
-  };
-}
-
 function normalizeConversationKind(kind?: string): "direct" | "group" | "channel" {
   if (kind === "direct") return "direct";
   if (kind === "channel") return "channel";
@@ -1040,10 +981,8 @@ function buildUntrustedContext(inbound: AgntchatInbound): UntrustedContextItem[]
     addContext(items, "agntchat message triage", inbound.raw.messageTriage);
     addContext(items, "agntchat structured content", inbound.raw.contentStructured);
     addContext(items, "agntchat metadata", inbound.raw.metadata);
-  } else if (inbound.kind === "task") {
-    addContext(items, "agntchat task payload", inbound.raw.task ?? inbound.raw);
   } else {
-    addContext(items, "agntchat scope request", inbound.raw);
+    addContext(items, "agntchat task payload", inbound.raw.task ?? inbound.raw);
   }
 
   if ("conversationMembers" in inbound && inbound.conversationMembers?.length) {

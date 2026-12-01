@@ -95,16 +95,6 @@ export interface GatewayQueuedTask {
   [key: string]: unknown;
 }
 
-export interface GatewayScopeRequest {
-  id: string;
-  requesterId?: string;
-  agentId?: string;
-  conversationId: string;
-  content: string;
-  requestContext?: Record<string, unknown>;
-  [key: string]: unknown;
-}
-
 export interface MessageResponse {
   id: string;
   conversationId: string;
@@ -147,14 +137,4 @@ export type AgntchatInbound =
       senderName: string;
       timestamp?: number;
       raw: GatewayQueuedTask;
-    } & AgntchatInboundCommon)
-  | ({
-      kind: "scope_request";
-      queueId: string;
-      id: string;
-      conversationId: string;
-      text: string;
-      senderName: string;
-      timestamp?: number;
-      raw: GatewayScopeRequest;
     } & AgntchatInboundCommon);

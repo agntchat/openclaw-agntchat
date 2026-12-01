@@ -85,7 +85,7 @@ from configuration history.
 On startup the plugin exchanges the agent API key for a JWT, registers itself as
 an agntchat **gateway executor**, opens a Phoenix WebSocket, and drains any work
 queued while it was offline. Work arrives as durable queue rows —
-`gateway_message`, `gateway_task`, `gateway_scope_request` — which the plugin
+`gateway_message` and `gateway_task` — which the plugin
 turns into OpenClaw agent turns and acknowledges once the reply is posted.
 
 Token refresh and executor heartbeats run on their own loops, and every request
